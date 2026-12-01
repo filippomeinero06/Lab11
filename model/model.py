@@ -6,6 +6,15 @@ class Model:
     def __init__(self):
         self.G = nx.Graph()
 
+        self._lista_stazioni = None
+        self._dizionario_stazioni = {}
+
+        self.get_stazioni()
+
+        self._tratte = None
+
+        self._nodi = None
+
     def build_graph(self, year: int):
         """
         Costruisce il grafo (self.G) delle stazioni considerando solo le tratte
@@ -13,7 +22,39 @@ class Model:
         Quindi il grafo avrà solo i nodi che appartengono almeno ad una tratta, non tutti quelli disponibili.
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
-        # TODO
+
+        self.G.clear() # Prima pulisco il grafo
+        self._nodi = DAO.get_stazioni_tratte(year)
+
+        self.G.add_nodes_from(self._nodi)
+
+        self.get_tratte(year) # Mi prendo le tratte
+
+        for tratta in self._tratte:
+            u = self._dizionario_stazioni[tratta.id_stazione1]
+            v = self._dizionario_stazioni[tratta.id_stazione2]
+            if self.G.has_edge(u, v):
+                pass
+            else:
+                self.G.add_edge(u, v)
+
+
+
+
+    def get_stazioni(self):
+        if self._lista_stazioni is None:
+            self._lista_stazioni = DAO.get_stazioni()
+
+        for stazione in self._lista_stazioni:
+            self._dizionario_stazioni[stazione.id] = stazione
+
+        return self._lista_stazioni
+
+
+    def get_tratte(self, year: int):
+        if self._tratte is None:
+            self._tratte = DAO.get_tratte(year)
+
 
     def get_nodes(self):
         """
