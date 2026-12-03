@@ -10,7 +10,7 @@ class Stazione:
     attiva : int
 
     def __str__(self):
-        return f"{self.id} {self.nome} {self.localita} {self.altitudine} {self.binari} {self.attiva}"
+        return f"[{self.id}] {self.nome} {self.localita}"
 
     def __hash__(self):
         return hash(self.id)

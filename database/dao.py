@@ -34,7 +34,7 @@ class DAO:
             try:
                 query = "SELECT id_stazione1, id_stazione2 FROM tratta WHERE anno <= %s"
                 cursor.execute(query, (year,))
-                result = set()
+                result = set()  # Uso un set in modo da escludere i duplicati
                 for row in cursor:
                     id_stazione1 = row["id_stazione1"]
                     id_stazione2 = row["id_stazione2"]

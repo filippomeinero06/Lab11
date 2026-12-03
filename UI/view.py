@@ -1,12 +1,13 @@
 import flet as ft
 from UI.alert import AlertManager
 
+
 class View:
     def __init__(self, page: ft.Page):
         # Page
         self.page = page
         self.page.title = "Lab11"
-        self.page.horizontal_alignment = "center"
+        self.page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
         self.page.theme_mode = ft.ThemeMode.DARK
 
         # Alert
@@ -31,9 +32,9 @@ class View:
 
         # Riga 1 con campo anno e pulsante calcola
         self.txt_anno = ft.TextField(label="Anno (1950-2024)", width=200)
-        pulsante_calcola = ft.Button("Calcola tratte",
-                                     on_click=self.controller.handle_calcola,
-                                     width=200)
+        pulsante_calcola = ft.ElevatedButton(text="Calcola tratte",
+                                             on_click=self.controller.handle_calcola,
+                                             width=200)
         row1 = ft.Row([self.txt_anno, pulsante_calcola], alignment=ft.MainAxisAlignment.CENTER)
 
         # Riga 2 con dropdown stazione e pulsante raggiungibili
@@ -41,13 +42,13 @@ class View:
             label="Stazione",
             disabled=True,
             width=300,
-            on_select=self.controller.read_dd_stazione
+            on_change=self.controller.read_dd_stazione
         )
 
-        self.pulsante_raggiungibili = ft.Button("Stazioni raggiungibili",
-                                                on_click=self.controller.handle_raggiungibili,
-                                                disabled=True,
-                                                width=200)
+        self.pulsante_raggiungibili = ft.ElevatedButton(text="Stazioni raggiungibili",
+                                                        on_click=self.controller.handle_raggiungibili,
+                                                        disabled=True,
+                                                        width=200)
         row2 = ft.Row([self.dd_stazione, self.pulsante_raggiungibili], alignment=ft.MainAxisAlignment.CENTER)
 
         # ListView dove stampare i risultati
@@ -71,7 +72,7 @@ class View:
             self.lista_visualizzazione
         )
 
-        self.page.scroll = "adaptive"
+        self.page.scroll = ft.ScrollMode.ADAPTIVE
         self.page.update()
 
     def cambia_tema(self, e):
