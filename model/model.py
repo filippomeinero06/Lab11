@@ -13,7 +13,7 @@ class Model:
 
         self._tratte = None
 
-        self._nodi = None
+        self._nodi = []
 
     def build_graph(self, year: int):
         """
@@ -23,12 +23,17 @@ class Model:
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
 
-        self.G.clear() # Prima pulisco il grafo
-        self._nodi = DAO.get_stazioni_tratte(year)
+        self.G.clear()  # Prima pulisco il grafo
+        self._nodi = []
+        id_nodi = DAO.get_stazioni_tratte(year) # Id delle stazioni collegate da almento 1 tratta
 
-        self.G.add_nodes_from(self._nodi)   # Aggiungo i nodi al grafo
+        for stazione in self._lista_stazioni:
+            if stazione.id in id_nodi:  # Allora quella stazione è un nodo
+                self._nodi.append(stazione)
 
-        self.get_tratte(year) # Mi prendo le tratte
+        self.G.add_nodes_from(self._nodi)  # Aggiungo i nodi al grafo
+
+        self._tratte = DAO.get_tratte(year)  # Mi prendo le tratte
 
         for tratta in self._tratte:
             u = self._dizionario_stazioni[tratta.id_stazione1]
@@ -39,8 +44,6 @@ class Model:
                 self.G.add_edge(u, v)
 
 
-
-
     def popola_stazioni(self):
         if self._lista_stazioni is None:
             self._lista_stazioni = DAO.get_stazioni()
@@ -49,23 +52,20 @@ class Model:
             self._dizionario_stazioni[stazione.id] = stazione
 
 
-    def get_tratte(self, year: int):
-        if self._tratte is None:
-            self._tratte = DAO.get_tratte(year)
-
-
     def get_nodes(self):
         """
         Restituisce la lista delle stazioni presenti nel grafo.
         :return: lista delle stazioni presenti nel grafo.
         """
         stazioni_grafo = []
-        if self._nodi is not None:
-            for id_stazione in self._nodi:
-                stazioni_grafo.append(self._dizionario_stazioni[id_stazione])   # Aggiungo gli oggetti Stazione
-            return stazioni_grafo
+
+        if len(self._nodi) > 0:
+             for stazione in self._nodi:
+                 stazioni_grafo.append(stazione)   # Aggiungo gli oggetti Stazione
+             return stazioni_grafo
         else:
-            return None
+             return None
+
 
     def get_num_neighbors(self, node):
         """
@@ -73,7 +73,7 @@ class Model:
         :param node: una stazione (cioè un nodo del grafo)
         :return: numero di vicini diretti del nodo indicato
         """
-        return len(list(self.G.neighbors(node)))    # Restituisco la lunghezza della lista di vicini del nodo passato
+        return len(list(self.G.neighbors(node)))  # Restituisco la lunghezza della lista di vicini del nodo passato
 
 
     def get_num_connected_components(self):
@@ -83,7 +83,7 @@ class Model:
         """
         components = list(nx.connected_components(self.G))
         return len(components)
-        # TODO sistemare questa
+
 
     def get_reachable(self, start):
         """
@@ -101,5 +101,25 @@ class Model:
 
         return a
         """
+        result = []
 
-        # TODO
+        albero = nx.dfs_tree(self.G, start)
+        for node in albero:
+            result.append(node)
+        # return result[1:]   # Escludo la prima stazione che è quella sorgente (start)
+
+
+
+        visitati = set()  # Insieme che uso per tener traccia dei nodi già visitati
+        elenco_nodi = []  # Lista che terrà in ordine i nodi dell'albero di visita
+
+        def ricorsione(nodo):
+            visitati.add(nodo)  # Mi ricordo che ho visitato quel nodo
+            elenco_nodi.append(nodo)  # Aggiungo il nodo alla lista di nodi visitati in ordine
+            # Prendo tutti i vicini del nodo in questione
+            for vicino in self.G.neighbors(nodo):
+                if vicino not in visitati:  # Se il vicino non è già stato visitato
+                    ricorsione(vicino)  # Ricorro
+
+        ricorsione(start)  # Faccio partire la ricorsione
+        return elenco_nodi[1:]
