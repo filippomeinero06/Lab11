@@ -9,7 +9,7 @@ components = model.get_num_connected_components()
 for c in components:
     print(c)"""
 
-start = None
+"""start = None
 for s in model.G.nodes():
     start = s
     break
@@ -18,4 +18,8 @@ for s in model.G.nodes():
 albero = model.get_reachable(start)
 
 for s in albero.nodes():
-    print(type(s))
+    print(type(s))"""
+
+nodes = model.get_nodes()
+for n in nodes:
+    print(n)

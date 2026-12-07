@@ -57,14 +57,7 @@ class Model:
         Restituisce la lista delle stazioni presenti nel grafo.
         :return: lista delle stazioni presenti nel grafo.
         """
-        stazioni_grafo = []
-
-        if len(self._nodi) > 0:
-             for stazione in self._nodi:
-                 stazioni_grafo.append(stazione)   # Aggiungo gli oggetti Stazione
-             return stazioni_grafo
-        else:
-             return None
+        return list(self.G.nodes())
 
 
     def get_num_neighbors(self, node):
@@ -101,15 +94,27 @@ class Model:
 
         return a
         """
+        a = self.get_reachable_bfs_tree(start)
+        b = self.get_reachable_recursive(start)
+
+        if a == b:    # Confronto tra le 2 tecniche
+            print("Le due tecniche sono equivalenti")
+        else:
+            print("Le due tecniche NON sono equivalenti")
+
+        return a
+
+
+    def get_reachable_bfs_tree(self, start):
         result = []
 
         albero = nx.dfs_tree(self.G, start)
         for node in albero:
             result.append(node)
-        # return result[1:]   # Escludo la prima stazione che è quella sorgente (start)
+        return result[1:]   # Escludo la prima stazione che è quella sorgente (start)
 
 
-
+    def get_reachable_recursive(self, start):
         visitati = set()  # Insieme che uso per tener traccia dei nodi già visitati
         elenco_nodi = []  # Lista che terrà in ordine i nodi dell'albero di visita
 
