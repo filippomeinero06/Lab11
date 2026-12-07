@@ -94,7 +94,7 @@ class Model:
 
         return a
         """
-        a = self.get_reachable_bfs_tree(start)
+        a = self.get_reachable_dfs_tree(start)
         b = self.get_reachable_recursive(start)
 
         if a == b:    # Confronto tra le 2 tecniche
@@ -105,7 +105,7 @@ class Model:
         return a
 
 
-    def get_reachable_bfs_tree(self, start):
+    def get_reachable_dfs_tree(self, start):
         result = []
 
         albero = nx.dfs_tree(self.G, start)
