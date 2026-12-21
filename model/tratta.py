@@ -1,19 +1,21 @@
 from dataclasses import dataclass
-from datetime import time
+import datetime
+from model.stazione import Stazione
 
 
 @dataclass
 class Tratta:
-    id : int
-    id_stazione1 : int
-    id_stazione2 : int
-    distanza : float
-    tipo : str
-    durata : time
-    anno : int
+    s1 : Stazione
+    s2 : Stazione
+    distanza : float = 0.0
+    tipo : str = "locale"
+    durata : datetime.timedelta = datetime.timedelta(0)
 
     def __str__(self):
-        return f"{self.id} {self.id_stazione1} {self.id_stazione2} {self.distanza} {self.tipo} {self.durata} {self.anno}"
+        return f"Tratta: {self.s1.nome} - {self.s2.nome} Distanza: {self.distanza} km, Tipo: {self.tipo}, Tempo: {self.durata}"
+
+    def __repr__(self):
+        return f"Tratta: {self.s1.nome} - {self.s2.nome} Distanza: {self.distanza} km, Tipo: {self.tipo}, Tempo: {self.durata}"
 
     def __hash__(self):
         return hash(self.id)

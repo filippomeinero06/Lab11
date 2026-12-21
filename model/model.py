@@ -1,19 +1,14 @@
 import networkx as nx
+from networkx.classes import neighbors
+
 from database.dao import DAO
 
 
 class Model:
     def __init__(self):
         self.G = nx.Graph()
-
-        self._lista_stazioni = None
-        self._dizionario_stazioni = {}
-
-        self.popola_stazioni()
-
-        self._tratte = None
-
-        self._nodi = []
+        self.stazioni = {}
+        self.tratte = {}
 
     def build_graph(self, year: int):
         """
@@ -22,34 +17,14 @@ class Model:
         Quindi il grafo avrà solo i nodi che appartengono almeno ad una tratta, non tutti quelli disponibili.
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
-
         self.G.clear()  # Prima pulisco il grafo
-        self._nodi = []
-        id_nodi = DAO.get_stazioni_tratte(year) # Id delle stazioni collegate da almento 1 tratta
+        self.stazioni = DAO.get_all_stazioni(year)
+        self.tratte = DAO.get_tratte(self.stazioni, year)
 
-        for stazione in self._lista_stazioni:
-            if stazione.id in id_nodi:  # Allora quella stazione è un nodo
-                self._nodi.append(stazione)
+        self.G.add_nodes_from(self.stazioni.values())
 
-        self.G.add_nodes_from(self._nodi)  # Aggiungo i nodi al grafo
+        self.G.add_edges_from([(t.s1, t.s2) for t in self.tratte.values()])
 
-        self._tratte = DAO.get_tratte(year)  # Mi prendo le tratte
-
-        for tratta in self._tratte:
-            u = self._dizionario_stazioni[tratta.id_stazione1]
-            v = self._dizionario_stazioni[tratta.id_stazione2]
-            if self.G.has_edge(u, v):
-                pass
-            else:
-                self.G.add_edge(u, v)
-
-
-    def popola_stazioni(self):
-        if self._lista_stazioni is None:
-            self._lista_stazioni = DAO.get_stazioni()
-
-        for stazione in self._lista_stazioni:
-            self._dizionario_stazioni[stazione.id] = stazione
 
 
     def get_nodes(self):
@@ -94,8 +69,10 @@ class Model:
 
         return a
         """
-        a = self.get_reachable_dfs_tree(start)
-        b = self.get_reachable_recursive(start)
+        a = self.get_reachable_dfs(start)
+        b = self.get_reachable_bfs(start)
+        c = self.get_reachable_iterative(start)
+        d = self.get_reachable_recursive(start)
 
         if a == b:    # Confronto tra le 2 tecniche
             print("Le due tecniche sono equivalenti")
@@ -105,13 +82,48 @@ class Model:
         return a
 
 
-    def get_reachable_dfs_tree(self, start):
-        result = []
+    def get_reachable_dfs(self, start):
+        tree = nx.dfs_tree(self.G, start)
+        nodes = list(tree.nodes())
 
-        albero = nx.dfs_tree(self.G, start)
-        for node in albero:
-            result.append(node)
-        return result[1:]   # Escludo la prima stazione che è quella sorgente (start)
+        if start not in nodes:
+            nodes.remove(start)
+        return nodes
+
+
+    def get_reachable_bfs(self, start):
+        tree = nx.bfs_tree(self.G, start)
+        nodes = list(tree.nodes())
+
+        if start not in nodes:
+            nodes.remove(start)
+        return nodes
+
+
+    def get_reachable_iterative(self, start):
+        visited = []
+        to_be_visited = []
+
+        visited.append(start)
+        to_be_visited.extend(self.G.neighbors(start))
+
+        while to_be_visited:
+            temp = to_be_visited.pop(0)
+
+            visited.append(temp)
+
+            neighbors = list(self.G.neighbors(temp))
+
+            neighbors = [n for n in neighbors if n not in visited]
+
+            neighbors = [n for n in neighbors if n not in to_be_visited]
+
+            to_be_visited.extend(neighbors)
+
+        if start in visited:
+            visited.remove(start)
+        return visited
+
 
 
     def get_reachable_recursive(self, start):
